@@ -42,7 +42,7 @@ export default async ({ exception, client, interaction = null }) => {
                 } else if (exceptionString.includes("AxiosError") || exceptionString.includes("socket hang up")) {
                     // console.log(exception);
                     // console.log(`${timestamp}: Axios error occurred (likely remote server connection or bad gateway)`);
-                    return sendMessage({ interaction: interaction, content: "An error occurred getting a response from the API or it did not respond.\nPlease try again later." });
+                    return sendMessage({ interaction: interaction, content: "An error occurred getting a response from the API or it did not respond.\nPlease try again later.", flags: messageFlags.add(MessageFlags.Ephemeral) });
                 } else if (!exceptionString.includes("Missing Permissions")) {
                     // Log error
                     console.log(`${timestamp}: Error occurred`);
