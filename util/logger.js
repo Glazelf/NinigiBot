@@ -25,7 +25,7 @@ export default async ({ exception, client, interaction = null }) => {
             if (interaction.member) user = interaction.author;
             if (interaction.user) user = interaction.user;
 
-            if (interaction.type !== InteractionType.ApplicationCommandAutocomplete) {
+            if (interaction.type !== InteractionType.ApplicationCommandAutocomplete) { // Autocomplete error replies behave weirdly with ephemerality and generally sucks for UI
                 if (exceptionString.includes("Missing Access")) {
                     return; // Permission error; guild-side mistake (Also returns here on 403 errors from fetching things inside the client code)
                 } else if (exceptionString.includes("Internal Server Error") && !message.author) {
