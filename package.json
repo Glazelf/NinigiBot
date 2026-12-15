@@ -38,5 +38,9 @@
   "bugs": {
     "url": "https://github.com/Glazelf/NinigiBot/issues"
   },
-  "homepage": "https://github.com/Glazelf/NinigiBot#readme"
+  "homepage": "https://github.com/Glazelf/NinigiBot#readme",
+  "allowScripts": {
+    "canvas@3.2.5": true,
+    "sqlite3@6.0.1": true
+  }
 }
