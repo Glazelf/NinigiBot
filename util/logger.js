@@ -2,7 +2,8 @@ import {
     MessageFlags,
     MessageFlagsBitField,
     codeBlock,
-    inlineCode
+    inlineCode,
+    InteractionType
 } from "discord.js";
 import util from "util";
 import getTime from "./getTime.js";
@@ -18,39 +19,36 @@ export default async ({ exception, client, interaction = null }) => {
         let exceptionString = exception.toString();
         let errorInspectResult = util.inspect(exception, { depth: 2 });
         if (!client && interaction) client = interaction.client;
-        try {
-            if (exceptionString.includes("Missing Access")) {
-                return; // Permission error; guild-side mistake (Also returns here on 403 errors from fetching things inside the client code)
-            } else if (exceptionString.includes("Internal Server Error") && !message.author) {
-                // If this happens, it's probably a Discord issue. If this return occurs too frequently it might need to be disabled. Also only procs for interactions, not messages. Might want to write a better type check.
-                return sendMessage({ interaction: interaction, content: "An internal server error occurred at Discord. Please check back later to see if Discord has fixed the issue.", flags: messageFlags.add(MessageFlags.Ephemeral) });
-            } else if (exceptionString.includes("Unknown interaction") || // Expired interaction, can't reply to said interaction
-                // Connection/network errors, not a bot issue for the most part. Might be Discord rate limits involved, especially with ECONNRESET socket hang up errors
-                exceptionString.includes("ETIMEDOUT") ||
-                exceptionString.includes("ECONNREFUSED") ||
-                exceptionString.includes("ECONNRESET") ||
-                // Invalid response for ptcg
-                exceptionString.includes("TCGdex Server responded with an invalid error")) {
-                return;
-            } else if (exceptionString.includes("AxiosError") || exceptionString.includes("socket hang up")) {
-                // console.log(exception);
-                // console.log(`${timestamp}: Axios error occurred (likely remote server connection or bad gateway)`);
-                return sendMessage({ interaction: interaction, content: "An error occurred getting a response from the API or it did not respond.\nPlease try again later." });
-            } else if (!exceptionString.includes("Missing Permissions")) {
-                // Log error
-                console.log(`${timestamp}: Error occurred`);
-                console.log(exception);
-            };
-        } catch (e) {
-            console.log("An error occurred.");
-            console.log(exception);
-            console.log("An error occurred logging the error above.");
-            console.log(e);
-        };
+
         let user;
         if (interaction) {
             if (interaction.member) user = interaction.author;
             if (interaction.user) user = interaction.user;
+
+            if (interaction.type !== InteractionType.ApplicationCommandAutocomplete) {
+                if (exceptionString.includes("Missing Access")) {
+                    return; // Permission error; guild-side mistake (Also returns here on 403 errors from fetching things inside the client code)
+                } else if (exceptionString.includes("Internal Server Error") && !message.author) {
+                    // If this happens, it's probably a Discord issue. If this return occurs too frequently it might need to be disabled. Also only procs for interactions, not messages. Might want to write a better type check.
+                    return sendMessage({ interaction: interaction, content: "An internal server error occurred at Discord. Please check back later to see if Discord has fixed the issue.", flags: messageFlags.add(MessageFlags.Ephemeral) });
+                } else if (exceptionString.includes("Unknown interaction") || // Expired interaction, can't reply to said interaction
+                    // Connection/network errors, not a bot issue for the most part. Might be Discord rate limits involved, especially with ECONNRESET socket hang up errors
+                    exceptionString.includes("ETIMEDOUT") ||
+                    exceptionString.includes("ECONNREFUSED") ||
+                    exceptionString.includes("ECONNRESET") ||
+                    // Invalid response for ptcg
+                    exceptionString.includes("TCGdex Server responded with an invalid error")) {
+                    return;
+                } else if (exceptionString.includes("AxiosError") || exceptionString.includes("socket hang up")) {
+                    // console.log(exception);
+                    // console.log(`${timestamp}: Axios error occurred (likely remote server connection or bad gateway)`);
+                    return sendMessage({ interaction: interaction, content: "An error occurred getting a response from the API or it did not respond.\nPlease try again later." });
+                } else if (!exceptionString.includes("Missing Permissions")) {
+                    // Log error
+                    console.log(`${timestamp}: Error occurred`);
+                    console.log(exception);
+                };
+            };
         };
         let exceptionCode = codeBlock("fix", errorInspectResult); // Used to be exception.stack
         let messageContentCode = "";
