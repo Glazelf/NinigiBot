@@ -16,7 +16,7 @@ export default async (client) => {
     try {
         if (client.user.id != globalVars.NinigiID) return;
         // Create cron job
-        const job = cron.CronJob({
+        const job = cron.CronJob.from({
             cronTime: time,
             timeZone: timezone,
             start: true,
