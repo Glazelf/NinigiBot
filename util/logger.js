@@ -24,7 +24,7 @@ export default async ({ exception, client, interaction = null }) => {
             return; // Permission error; guild-side mistake (Also returns here on 403 errors from fetching things inside the client code)
         } else if (exceptionString.includes("Internal Server Error") && !message.author) {
             // If this happens, it's probably a Discord issue. If this return occurs too frequently it might need to be disabled. Also only procs for interactions, not messages. Might want to write a better type check.
-            if (interaction?.type !== InteractionType.ApplicationCommandAutocomplete) sendMessage({ interaction: interaction, content: "An internal server error occurred at Discord. Please check back later to see if Discord has fixed the issue.", flags: messageFlags.add(MessageFlags.Ephemeral) });
+            if (interaction?.type !== InteractionType.ApplicationCommandAutocomplete) sendMessage({ interaction: interaction, content: "An internal server error occurred at Discord. Please check back later to see if Discord has fixed the issue.", flags: messageFlags.add(MessageFlags.Ephemeral) }).catch((e) => { console.log(e) });
             return;
         } else if (exceptionString.includes("Unknown interaction") || // Expired interaction, can't reply to said interaction
             // Connection/network errors, not a bot issue for the most part. Might be Discord rate limits involved, especially with ECONNRESET socket hang up errors
@@ -37,7 +37,7 @@ export default async ({ exception, client, interaction = null }) => {
         } else if (exceptionString.includes("AxiosError") || exceptionString.includes("socket hang up")) {
             // console.log(exception);
             // console.log(`${timestamp}: Axios error occurred (likely remote server connection or bad gateway)`);
-            if (interaction?.type !== InteractionType.ApplicationCommandAutocomplete) sendMessage({ interaction: interaction, content: "An error occurred getting a response from the API or it did not respond.\nPlease try again later.", flags: messageFlags.add(MessageFlags.Ephemeral) });
+            if (interaction?.type !== InteractionType.ApplicationCommandAutocomplete) sendMessage({ interaction: interaction, content: "An error occurred getting a response from the API or it did not respond.\nPlease try again later.", flags: messageFlags.add(MessageFlags.Ephemeral) }).catch((e) => { console.log(e) });
             return;
         } else if (!exceptionString.includes("Missing Permissions")) {
             // Log error
